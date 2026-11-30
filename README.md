@@ -1,91 +1,18 @@
 # dotfiles-hd
 
-Hamel's profile-aware dotfiles, provisioning, and machine operations.
+Terminal and editor setup for Hamel's Resilience Work Mac. Follow the
+[Work Mac runbook](hosts/mac-work/README.md) to install, repair, or verify it.
 
-## Choose a Host
-
-| Host        | Role                                                           | Entry point                                            |
-| ----------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| MacBook Air | Thin client for SSH access to the development Mac and Mac mini | [`hosts/mac-air/README.md`](hosts/mac-air/README.md)   |
-| Mac Pro     | Standalone full-development MacBook; local Brew stack, no VM   | [`hosts/mac-pro/README.md`](hosts/mac-pro/README.md)   |
-| Mac mini    | Production runtime host                                        | [`hosts/mac-mini/README.md`](hosts/mac-mini/README.md) |
-| Work Mac    | Company-scoped terminal and editor setup                       | [`hosts/mac-work/README.md`](hosts/mac-work/README.md) |
-
-Clone at the canonical path:
+Clone at the path used by the Work Mac's shell and configuration links:
 
 ```bash
 mkdir -p "$HOME/Developer"
-git clone git@github.com:hd719/dotfiles-hd.git \
-  "$HOME/Developer/dotfiles-hd"
-cd "$HOME/Developer/dotfiles-hd"
+git clone git@github.com:hd719/dotfiles-hd.git "$HOME/Developer/dotfiles-hd"
 ```
 
-## Repository Structure
+- `hosts/mac-work/` owns the Brewfile, linker, shell reference, and work launchers.
+- `config/` holds the app configs and shared shell files the Work Mac uses.
+- `bash hosts/tests/run.sh` checks the linker, shell, and Herdr workflows.
 
-```text
-dotfiles-hd/
-├── AGENTS.md
-├── README.md
-├── chezmoi/                 profile-aware config delivery and rollback
-├── config/                  canonical application configuration
-├── hosts/
-│   ├── tests/               one host-validation runner
-│   ├── shared/macos/        shared full-Mac provisioning and doctor
-│   ├── mac-air/             thin SSH client
-│   ├── mac-pro/             standalone development MacBook policy
-│   ├── mac-mini/            production runtime Mac policy
-│   └── mac-work/            current work-Mac setup
-```
-
-`config/` stays canonical and is not reorganized. Chezmoi delivers only the
-approved profile paths from that directory and each host directory. It does
-not own secrets, mutable application state, services, VM lifecycle, macOS
-preferences, or project repositories.
-
-## Common Commands
-
-Sync reviewed `master` between the local Mac and Mac mini:
-
-```bash
-/Users/hameldesai/.codex/skills/dotfiles-sync/scripts/fallback.sh
-```
-
-MacBook Air thin client:
-
-```bash
-hosts/mac-air/bootstrap.sh --apply
-```
-
-Standalone full-development MacBook:
-
-```bash
-hosts/shared/macos/bootstrap.sh --profile mac-pro --dry-run
-hosts/shared/macos/bootstrap.sh --profile mac-pro --check
-hosts/shared/macos/bootstrap.sh --profile mac-pro --apply
-```
-
-The `mac-pro` profile installs its complete local package stack through the
-shared and profile Brewfiles. Exact language runtimes stay under the
-Brew-installed mise version manager.
-
-Existing production Mac mini:
-
-```bash
-hosts/shared/macos/bootstrap.sh --profile mac-mini --dry-run
-hosts/shared/macos/bootstrap.sh --profile mac-mini --check
-```
-
-Apply to the Mac mini only after the reviewed change is merged and its runbook
-gates pass.
-
-## Ownership
-
-- `chezmoi/` owns approved user configuration links and timestamped rollback.
-- `hosts/mac-air/` owns the thin-client packages, shell, and editor setup.
-- `hosts/shared/macos/` owns common full-Mac packages and operational setup.
-- `hosts/mac-pro/` and `hosts/mac-mini/` own profile package overlays and shell entry points.
-- `hosts/mac-work/` keeps its current scoped linker until a separate work-Mac rollout.
-
-Every production apply requires preview, a timestamped Chezmoi backup, a
-no-op second apply, doctor success, and a verified rollback path. Packages are
-not removed during rollback.
+The personal Mac profiles are available in Git history. The Air, Studio, and Mini
+are managed in `dotfiles-hd-v2`.

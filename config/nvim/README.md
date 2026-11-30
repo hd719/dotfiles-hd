@@ -1,16 +1,15 @@
 # Neovim
 
-This is a small, personal Neovim config based on Kuncheng Gui's structure and
+This is the Work Mac Neovim setup, based on Kuncheng Gui's structure and
 Hamel's existing Zed muscle memory.
 
 ## Profiles
 
-- `full` is the default and preserves the complete development editor on
-  Full personal Macs and Resilience.
+- `full` is the default development editor on the Work Mac.
 - `thin` is selected by `DOTFILES_NVIM_PROFILE=thin`. It keeps the shared
   editing behavior, Nord, Bufferline, Lualine, Modicator, hlslens, WhichKey,
   Oil with Git status columns, Mini pairs and surround, Gitsigns, rendered
-  Markdown with wrapped tables, Obsidian, slim Snacks pickers and Explorer,
+  Markdown with wrapped tables, slim Snacks pickers and Explorer,
   Snacks terminals, Yazi, Tree-sitter Markdown parsing, Marksman, and Bookokrat
   PDF reading.
 
@@ -60,25 +59,12 @@ uv tool install 'mdformat==1.0.0' \
 uv tool install 'ruff==0.15.21'
 ```
 
-Install the GraphQL language server (no Homebrew formula) to a fixed,
-node-version-independent prefix that this config references by absolute path:
-
-```bash
-GRAPHQL_LSP_HOME="$HOME/.local/graphql-lsp"
-mkdir -p "$GRAPHQL_LSP_HOME/bin"
-PATH="$GRAPHQL_LSP_HOME/bin:$PATH" PNPM_HOME="$GRAPHQL_LSP_HOME" \
-  MISE_NO_CONFIG=1 mise exec node@24.18.0 pnpm@11.2.2 -- \
-  pnpm add --global --global-dir "$GRAPHQL_LSP_HOME/global" \
-  'graphql-language-service-cli@3.5.0'
-MISE_NO_CONFIG=1 mise exec node@24.18.0 -- \
-  "$GRAPHQL_LSP_HOME/bin/graphql-lsp" --version | grep -Fx '3.5.0' && \
-  printf '%s\n' 'graphql-language-service-cli@3.5.0 via pnpm@11.2.2' \
-    > "$GRAPHQL_LSP_HOME/.pnpm-managed-version"
-```
+Install and verify the pinned GraphQL language server using the
+[Work Mac runbook](../../hosts/mac-work/README.md).
 
 ## Plugin Catalog
 
-The full profile installs all 29 locked plugins, including Yazi's Plenary
+The full profile installs all 28 locked plugins, including Yazi's Plenary
 dependency. The thin profile installs only
 the subset listed above. In `:Lazy`, **Loaded** means a plugin's trigger has
 happened in this session; **Not Loaded** means it is installed and waiting for
@@ -104,7 +90,6 @@ plugin loads, it stays loaded until that Neovim session ends.
 | `nord.nvim`                  | Transparent Nord colors and custom highlights                                                    | Early every startup: `lazy = false`, priority `1000`     |
 | `nvim-lspconfig`             | Connects installed language servers to matching files                                            | Every startup: `lazy = false`                            |
 | `nvim-treesitter`            | Structure-aware highlighting and folding                                                         | Every startup: `lazy = false`                            |
-| `obsidian.nvim`              | Vault-aware note search, backlinks, links, tags, and Obsidian app integration                    | First Markdown buffer, `Space o …`, or `:Obsidian`       |
 | `oil-git-status.nvim`        | Adds index and working-tree Git status columns to Oil listings                                   | Every startup, before Oil's first buffer                 |
 | `oil.nvim`                   | Editable directory browser and file manager                                                      | Every startup: `lazy = false`                            |
 | `schemastore.nvim`           | JSON schemas for files such as `package.json` and `tsconfig.json`                                | Immediately before LSPConfig as its dependency           |
@@ -130,7 +115,6 @@ Configuration map:
 - `lua/plugins/editor.lua`: WhichKey and Tree-sitter.
 - `lua/plugins/navigation.lua`: Snacks, Oil, Oil Git status, Yazi, and icons.
 - `lua/plugins/lsp.lua`: completion, LSP, schemas, and formatting.
-- `lua/plugins/obsidian.lua`: safe vault navigation and explicit daily notes.
 - `lua/plugins/git.lua`, `bufferline.lua`, `statusline.lua`,
   `markdown.lua`, and `editing.lua`: their matching focused features.
 
@@ -140,8 +124,6 @@ Configuration map:
 - `:Lazy` shows installed plugins and their status.
 - `:checkhealth` runs Neovim's diagnostics.
 - `:checkhealth snacks` verifies image tools and terminal graphics support.
-- `:checkhealth obsidian` verifies the vault, picker, and required tools.
-- `:Obsidian check` runs obsidian.nvim's configuration check.
 - `:checkhealth vim.lsp` runs Neovim's LSP diagnostics on Neovim 0.12+.
   Seeing a client such as `gopls` confirms that language intelligence is
   attached to the current buffer. Use this instead of the legacy `:LspInfo`.
@@ -159,16 +141,6 @@ Configuration map:
 For a calm first run, open this file with `nvim ~/.config/nvim/README.md`, then
 press `Space` to see the available commands immediately. Press `Escape` to
 close WhichKey; an extra `Space` is ignored instead of moving the cursor.
-
-## Curriculum and Learning Log
-
-- [CURRICULUM.md](CURRICULUM.md) tracks core sub-lessons and optional deep dives
-  with checkboxes.
-- [LEARNING_LOG.md](LEARNING_LOG.md) is the required append-only session record.
-- Lesson 5 uses the harmless Go module at
-  `~/Developer/dotfiles-hd/config/nvim/practice/lesson-05-go` for LSP drills.
-
-Every agent teaching Neovim must read and update both files.
 
 ## Key Differences From Normal Vim
 
@@ -246,15 +218,6 @@ Every agent teaching Neovim must read and update both files.
 | `]d` / `[d`                              | Next / previous diagnostic                                                    |
 | `Space y a/p/d/f`                        | Copy whole buffer / file path / working dir / file folder                     |
 | `Space r`                                | Reload files changed on disk                                                  |
-| `Space o`                                | Open the Obsidian menu                                                        |
-| `Space o q/s/b/l`                        | Quick switch / search / backlinks / links from this note                      |
-| `Space o d`                              | Open or create today's private daily note                                     |
-| `Space o o/t/c`                          | Open in Obsidian / tags / table of contents                                   |
-| `Space o p`                              | Export the current vault note to PDF through Obsidian                         |
-| `Space o m`                              | Open the Marksman menu                                                        |
-| `Space o m a/d/h`                        | Marksman actions / definition / hover                                         |
-| `Space o m m/n`                          | Toggle Marksman diagnostics / rename                                          |
-| `Space o m r/s`                          | Marksman references / symbols                                                 |
 | `Space o e`                              | Open the current file externally; PDFs use Bookokrat                          |
 | `Space m m`                              | Toggle Marksman for the current Markdown file                                 |
 | `Space m r`                              | Toggle Markdown rendering                                                     |
@@ -333,36 +296,8 @@ handed back as a key sequence rather than applied in place.
 `Space g` resolves the repository from the current file. In Oil, it resolves
 from the directory being viewed, so it does not depend on Neovim's `:pwd`.
 
-`Space o` is the Obsidian menu for the vault at `~/Developer/hd`. The initial
-setup is navigation-first: automatic frontmatter changes, completion-based note
-creation, link renames, checkbox creation, and sync are disabled. `Space o d`
-is the explicit exception: it creates today's note in
-`Knowledge/_private/daily` from the matching private-daily template. Private
-work under `Knowledge/_private`, `Knowledge/raw/_work`, and
-`Knowledge/raw/_drawings` remains excluded from Obsidian pickers.
-Obsidian `![[image.png]]` embeds are resolved to their real attachment path and
-rendered automatically by Snacks; there is no separate key.
-
-`marksman` provides Markdown and `[[wikilink]]` diagnostics, completion, hover,
-go-to-definition, references, and rename support. The vault's
-`.marksman.toml` keeps completion filename-based and disables the create-missing
-file action so note creation remains explicit. Press `Space o m` to discover
-its actions.
-
-### Using Marksman in the vault
-
-Open a Markdown note under `~/Developer/hd` and press `Space m m`. Marksman
-attaches only to that file; press it again to detach. Put the cursor on a
-`[[wikilink]]`, then use:
-
-- `Space o m h` to preview the target.
-- `Space o m d` to open the target.
-- `Space o m r` to find references to it.
-- `Space o m s` to browse headings in the current note.
-- `Space o m n` to rename a target, or `Space o m a` for available actions.
-
-`Space o m m` shows or hides only Marksman's diagnostics for the current note;
-navigation remains available while diagnostics are muted.
+Press `Space m m` in a Markdown file to toggle Marksman. Once it attaches,
+use the usual LSP mappings for completion, hover, definitions, and references.
 
 Oil listings carry two Git status columns on both profiles, reading exactly like
 `git status --short`: the left column is the index, the right is the working
@@ -391,8 +326,7 @@ use `Space w` to write it to disk. Format-on-save is not enabled yet.
 
 `vtsls` provides JavaScript and TypeScript diagnostics, completion, hover, and
 code navigation. The ESLint language server discovers the nearest workspace
-`eslint.config.mjs`, so each Cortana Services app or package uses its shared
-`@cortana/tooling` profile. ESLint fixes on save remain disabled.
+`eslint.config.mjs`. ESLint fixes are available through code actions.
 
 `graphql-lsp` provides schema-aware validation, completion, hover, and
 go-to-definition for `.graphql` files, resolving the schema from the project's

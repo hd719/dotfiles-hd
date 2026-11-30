@@ -1,8 +1,7 @@
 # Full Mac development interface.
 #
-# Every Mac profile sources this file, then applies its own plugin timing,
-# completion policy, PATH entries, credentials, and machine-specific behavior.
-# Personal-only workflows load separately through personal/init.zsh.
+# The Work Mac shell sources this file before setting up its plugins,
+# completions, PATH entries, and work commands.
 
 typeset zsh_mac_dir="${${(%):-%N}:A:h}"
 typeset zsh_shared_dir="${zsh_mac_dir:h}/shared"
