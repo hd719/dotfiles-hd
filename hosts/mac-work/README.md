@@ -11,16 +11,16 @@ Manage only:
 - Hunk with the shared Catppuccin Mocha theme
 - Neovim with locked plugins and pinned tools
 - Bookokrat with the Hamel Nord theme
+- Yazi with the Hamel Nord theme
 - Portable Git aliases without changing work identity or credentials
 
-Keep the work `~/.zshrc`, `config/mise`, Git identity, credentials,
+Keep the work `~/.zshrc`, `~/.config/mise`, Git identity, credentials,
 certificates, Docker state, Karabiner, and company-managed applications
-machine-owned. Never use the personal Mac bootstrap or Mac mini Brewfile here.
+machine-owned.
 
 `hosts/mac-work/.zshrc` loads the full Mac development interface,
-shared Herdr current-directory routing, and work-specific behavior, but not
-`config/zsh/mac/personal/init.zsh`. This runbook repairs an existing work shell;
-it never replaces or links `~/.zshrc`.
+shared Herdr current-directory routing, and work-specific behavior. This
+runbook repairs the existing work shell and keeps `~/.zshrc` machine-owned.
 
 ## 1. Preflight
 
@@ -133,12 +133,10 @@ cp config/herdr/reviewr.toml "$reviewr_config_dir/config.toml"
 The preset opens manually with Nord colors, a file list on the left, and a wide
 overlay when opened through Herdr. Hunk remains available on the work Mac.
 
-Restore every locked Neovim plugin, including plugins gated off during normal
-startup:
+Restore the locked Neovim plugins and Tree-sitter parsers:
 
 ```bash
-DOTFILES_NVIM_RESTORE_ALL=1 \
-  nvim --headless '+Lazy! restore' +qa
+nvim --headless '+Lazy! restore' +qa
 nvim --headless \
   "+lua local parsers={'bash','ecma','go','gomod','gosum','gowork','graphql','javascript','json','jsx','lua','markdown','markdown_inline','python','query','toml','tsx','typescript','vim','vimdoc','yaml'}; assert(require('nvim-treesitter').install(parsers):wait(), 'Tree-sitter parser installation failed')" \
   +qa

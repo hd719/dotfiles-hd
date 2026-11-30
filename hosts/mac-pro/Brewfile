@@ -1,4 +1,0 @@
-# Personal MacBook overlay. Shared development tools live in
-# ../shared/macos/Brewfile.
-
-cask "karabiner-elements"

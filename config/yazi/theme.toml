@@ -1,5 +1,5 @@
 # Hamel Nord for Yazi.
-# Palette matches Ghostty Hamel Nord Blur and config/btop/themes/hamel-nord.theme.
+# Palette matches the Ghostty Hamel Nord Blur theme.
 # Leave [app].overall unset so Ghostty's blurred #3b4252 background shows through.
 
 #:schema https://yazi-rs.github.io/schemas/theme.json

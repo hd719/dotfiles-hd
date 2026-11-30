@@ -62,8 +62,7 @@ local which_key_spec = {
   { "<leader>f", group = "Find" },
   { "<leader>L", group = "Log" },
   { "<leader>m", group = "Markdown" },
-  { "<leader>o", group = "Obsidian" },
-  { "<leader>om", group = "Marksman" },
+  { "<leader>o", group = "Open" },
   { "<leader>u", group = "UI" },
   { "<leader>W", group = "Windows" },
 }
