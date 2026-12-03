@@ -1,5 +1,3 @@
-local profile = require("config.profile")
-
 local parsers = {
   "bash",
   "ecma",
@@ -47,15 +45,6 @@ local filetypes = {
   "yaml",
 }
 
-local selected_parsers = profile.is_thin and {
-  "markdown",
-  "markdown_inline",
-} or parsers
-
-local selected_filetypes = profile.is_thin and {
-  "markdown",
-} or filetypes
-
 local which_key_spec = {
   { "<leader><leader>", hidden = true },
   { "<leader>C", group = "Crosshair" },
@@ -63,6 +52,7 @@ local which_key_spec = {
   { "<leader>L", group = "Log" },
   { "<leader>m", group = "Markdown" },
   { "<leader>o", group = "Open" },
+  { "<leader>om", group = "Marksman" },
   { "<leader>u", group = "UI" },
   { "<leader>W", group = "Windows" },
 }
@@ -86,11 +76,11 @@ return {
     lazy = false,
     build = ":TSUpdate",
     config = function()
-      require("nvim-treesitter").install(selected_parsers)
+      require("nvim-treesitter").install(parsers)
 
       vim.api.nvim_create_autocmd("FileType", {
         desc = "Enable Tree-sitter highlighting when a parser is installed",
-        pattern = selected_filetypes,
+        pattern = filetypes,
         callback = function()
           pcall(vim.treesitter.start)
         end,

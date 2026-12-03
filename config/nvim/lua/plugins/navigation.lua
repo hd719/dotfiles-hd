@@ -1,5 +1,3 @@
-local profile = require("config.profile")
-
 -- Reuse the fastfetch anon logo as the dashboard header. It is resolved from the
 -- dotfiles repo via the ~/.config/nvim symlink and has fastfetch's $N color
 -- codes stripped. Falls back to a simple title if the file is not found.
@@ -14,31 +12,6 @@ local function anon_header()
     return "\n" .. table.concat(lines, "\n") .. "\n"
   end
   return "NVIM"
-end
-
-local function profile_snacks_opts(opts)
-  if profile.is_thin then
-    opts.bigfile = nil
-    opts.words = nil
-    opts.indent = nil
-    -- Picker previews load image support on demand. Keep the configured formats
-    -- so PDFs remain excluded even though inline image rendering stays disabled.
-    opts.image.enabled = false
-    opts.lazygit = nil
-  end
-
-  return opts
-end
-
-local function profile_keys(keys)
-  local enabled = {}
-  for _, key in ipairs(keys) do
-    if profile.is_full or not key.full_only then
-      key.full_only = nil
-      enabled[#enabled + 1] = key
-    end
-  end
-  return enabled
 end
 
 local function hide_empty_scratch(item)
@@ -160,7 +133,7 @@ return {
     "folke/snacks.nvim",
     priority = 1000,
     lazy = false,
-    opts = profile_snacks_opts({
+    opts = {
       input = { enabled = true },
       notifier = { enabled = true, timeout = 3000 },
       picker = {
@@ -267,7 +240,7 @@ return {
         enabled = true,
         preset = {
           header = anon_header(),
-          keys = profile_keys({
+          keys = {
             {
               icon = " ",
               key = "f",
@@ -308,7 +281,6 @@ return {
               action = function()
                 Snacks.lazygit()
               end,
-              full_only = true,
             },
             {
               icon = " ",
@@ -320,7 +292,7 @@ return {
             },
             { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
             { icon = " ", key = "q", desc = "Quit", action = ":qa" },
-          }),
+          },
         },
         sections = {
           { section = "header" },
@@ -329,7 +301,7 @@ return {
           { section = "startup" },
         },
       },
-    }),
+    },
     config = function(_, opts)
       local Snacks = require("snacks")
       Snacks.setup(opts)
@@ -361,7 +333,7 @@ return {
         callback = keep_picker_selection,
       })
     end,
-    keys = profile_keys({
+    keys = {
       {
         "<leader>ff",
         function()
@@ -445,7 +417,6 @@ return {
           Snacks.picker.lsp_workspace_symbols()
         end,
         desc = "Project symbols",
-        full_only = true,
       },
       {
         "<leader>cd",
@@ -453,7 +424,6 @@ return {
           Snacks.picker.diagnostics_buffer()
         end,
         desc = "Diagnostics (buffer)",
-        full_only = true,
       },
       {
         "<leader>cD",
@@ -461,7 +431,6 @@ return {
           Snacks.picker.diagnostics()
         end,
         desc = "Diagnostics (project)",
-        full_only = true,
       },
       {
         "<leader>d",
@@ -477,7 +446,6 @@ return {
           Snacks.lazygit({ cwd = Snacks.git.get_root(source) or vim.fn.getcwd(0) })
         end,
         desc = "LazyGit",
-        full_only = true,
       },
       {
         "gd",
@@ -485,7 +453,6 @@ return {
           Snacks.picker.lsp_definitions()
         end,
         desc = "Definitions",
-        full_only = true,
       },
       {
         "<leader>t",
@@ -501,7 +468,7 @@ return {
         end,
         desc = "New floating terminal",
       },
-    }),
+    },
   },
   {
     "stevearc/oil.nvim",

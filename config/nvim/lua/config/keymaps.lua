@@ -1,6 +1,4 @@
 local map = vim.keymap.set
-local profile = require("config.profile")
-
 -- Consume a repeated leader so closing WhichKey with Space cannot fall through
 -- to Neovim's native cursor-right motion. Escape remains the normal close key.
 map("n", "<leader><leader>", "<Nop>", { desc = "Ignore repeated leader" })
@@ -77,7 +75,7 @@ map("n", "<leader>s", "<cmd>rightbelow split<cr>", { desc = "Split down" })
 map("n", "<leader>n", "<cmd>enew<cr>", { desc = "New file" })
 map("n", "<leader>r", "<cmd>checktime<cr>", { desc = "Reload files changed on disk" })
 
--- Scope the shared full and thin PDF-launcher helpers.
+-- Keep the file-opening helpers local.
 do
   local function open_default_app(path)
     local _, err = vim.ui.open(path)
@@ -370,12 +368,10 @@ map("n", "<leader>cf", function()
 end, { desc = "Diagnostic detail" })
 pcall(vim.keymap.del, "n", "<C-w>d")
 pcall(vim.keymap.del, "n", "<C-w><C-d>")
-if profile.is_full then
-  map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code action" })
-  map("n", "gh", function()
-    vim.lsp.buf.hover({ border = "rounded" })
-  end, { desc = "Hover" })
-end
+map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code action" })
+map("n", "gh", function()
+  vim.lsp.buf.hover({ border = "rounded" })
+end, { desc = "Hover" })
 
 map("x", "<", "<gv", { desc = "Outdent" })
 map("x", ">", ">gv", { desc = "Indent" })

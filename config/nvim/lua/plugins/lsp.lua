@@ -1,5 +1,3 @@
-local profile = require("config.profile")
-
 -- tabout reports nothing about whether it moved, so compare the cursor. Standing
 -- still means there was no pair to jump out of and blink should carry on down the
 -- chain to a real indent. See the tabout spec in `lua/plugins/editing.lua`.
@@ -39,7 +37,6 @@ end
 return {
   {
     "saghen/blink.cmp",
-    enabled = profile.is_full,
     version = "1.*",
     lazy = false,
     dependencies = {
@@ -91,40 +88,38 @@ return {
   {
     "neovim/nvim-lspconfig",
     lazy = false,
-    dependencies = profile.is_full and {
+    dependencies = {
       "saghen/blink.cmp",
       "b0o/schemastore.nvim",
-    } or {},
+    },
     config = function()
-      if profile.is_full then
-        vim.lsp.config("*", {
-          capabilities = require("blink.cmp").get_lsp_capabilities(),
-        })
+      vim.lsp.config("*", {
+        capabilities = require("blink.cmp").get_lsp_capabilities(),
+      })
 
-        vim.lsp.config("lua_ls", {
-          settings = {
-            Lua = {
-              runtime = {
-                version = "LuaJIT",
-              },
-              workspace = {
-                checkThirdParty = false,
-                library = {
-                  vim.env.VIMRUNTIME,
-                },
+      vim.lsp.config("lua_ls", {
+        settings = {
+          Lua = {
+            runtime = {
+              version = "LuaJIT",
+            },
+            workspace = {
+              checkThirdParty = false,
+              library = {
+                vim.env.VIMRUNTIME,
               },
             },
           },
-        })
+        },
+      })
 
-        vim.lsp.config("vtsls", {
-          settings = {
-            vtsls = {
-              autoUseWorkspaceTsdk = true,
-            },
+      vim.lsp.config("vtsls", {
+        settings = {
+          vtsls = {
+            autoUseWorkspaceTsdk = true,
           },
-        })
-      end
+        },
+      })
 
       local function set_marksman_diagnostics(client_id, bufnr, enabled)
         local namespace = vim.lsp.diagnostic.get_namespace(client_id, false)
@@ -159,13 +154,29 @@ return {
       end, { desc = "Toggle Marksman for the current Markdown file" })
 
       vim.api.nvim_create_autocmd("FileType", {
-        desc = "Add the per-file Marksman toggle",
+        desc = "Add Marksman mappings for Markdown",
         pattern = { "markdown", "markdown.mdx" },
         callback = function(args)
-          vim.keymap.set("n", "<leader>mm", "<cmd>MarksmanToggleCurrent<cr>", {
-            buffer = args.buf,
-            desc = "Toggle Marksman for file",
-          })
+          local function map(key, action, desc)
+            vim.keymap.set("n", "<leader>" .. key, action, { buffer = args.buf, desc = desc })
+          end
+
+          map("mm", "<cmd>MarksmanToggleCurrent<cr>", "Toggle Marksman for file")
+          map("oma", vim.lsp.buf.code_action, "Marksman actions")
+          map("omd", function()
+            Snacks.picker.lsp_definitions()
+          end, "Marksman definition")
+          map("omh", function()
+            vim.lsp.buf.hover({ border = "rounded" })
+          end, "Marksman hover")
+          map("omm", "<cmd>MarksmanDiagnosticsToggle<cr>", "Marksman diagnostics")
+          map("omn", vim.lsp.buf.rename, "Marksman rename")
+          map("omr", function()
+            Snacks.picker.lsp_references()
+          end, "Marksman references")
+          map("oms", function()
+            Snacks.picker.lsp_symbols()
+          end, "Marksman symbols")
         end,
       })
 
@@ -185,46 +196,41 @@ return {
         vim.notify("Marksman diagnostics " .. (enabled and "shown" or "muted") .. " for this note")
       end, { desc = "Toggle Marksman diagnostics for the current note" })
 
-      if profile.is_full then
-        -- GraphQL. graphql-lsp is a Node tool with no Homebrew formula, so pnpm
-        -- installs it under a fixed, node-version-independent home and this config
-        -- references it by absolute path. See config/nvim/README.md for the
-        -- reproducible install. Scoped to .graphql files; schema-aware features
-        -- come from the project's graphql-config (e.g. graphql.config.ts).
-        vim.lsp.config("graphql", {
-          cmd = {
-            vim.fn.expand("~/.local/graphql-lsp/bin/graphql-lsp"),
-            "server",
-            "-m",
-            "stream",
-          },
-          filetypes = { "graphql" },
-        })
+      -- The Work Mac runbook installs graphql-lsp at a fixed path.
+      -- The project's GraphQL config supplies the schema.
+      vim.lsp.config("graphql", {
+        cmd = {
+          vim.fn.expand("~/.local/graphql-lsp/bin/graphql-lsp"),
+          "server",
+          "-m",
+          "stream",
+        },
+        filetypes = { "graphql" },
+      })
 
-        -- JSON with SchemaStore catalogs (package.json, tsconfig.json, etc.).
-        -- The jsonls/cssls/html servers ship with vscode-langservers-extracted,
-        -- which is already installed for ESLint.
-        vim.lsp.config("jsonls", {
-          settings = {
-            json = {
-              schemas = require("schemastore").json.schemas(),
-              validate = { enable = true },
-            },
+      -- JSON with SchemaStore catalogs (package.json, tsconfig.json, etc.).
+      -- The jsonls/cssls/html servers ship with vscode-langservers-extracted,
+      -- which is already installed for ESLint.
+      vim.lsp.config("jsonls", {
+        settings = {
+          json = {
+            schemas = require("schemastore").json.schemas(),
+            validate = { enable = true },
           },
-        })
+        },
+      })
 
-        vim.lsp.enable({
-          "bashls",
-          "cssls",
-          "eslint",
-          "gopls",
-          "graphql",
-          "html",
-          "jsonls",
-          "lua_ls",
-          "vtsls",
-        })
-      end
+      vim.lsp.enable({
+        "bashls",
+        "cssls",
+        "eslint",
+        "gopls",
+        "graphql",
+        "html",
+        "jsonls",
+        "lua_ls",
+        "vtsls",
+      })
 
       vim.diagnostic.config({
         severity_sort = true,
@@ -239,7 +245,6 @@ return {
   },
   {
     "stevearc/conform.nvim",
-    enabled = profile.is_full,
     event = { "BufReadPre", "BufNewFile" },
     cmd = { "ConformInfo" },
     keys = {

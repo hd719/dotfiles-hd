@@ -1,23 +1,9 @@
 # Neovim
 
-This is the Work Mac Neovim setup, based on Kuncheng Gui's structure and
-Hamel's existing Zed muscle memory.
+Hamel's Work Mac editor configuration is based on Kuncheng Gui's structure
+and the shortcuts Hamel used in Zed.
 
-## Profiles
-
-- `full` is the default development editor on the Work Mac.
-- `thin` is selected by `DOTFILES_NVIM_PROFILE=thin`. It keeps the shared
-  editing behavior, Nord, Bufferline, Lualine, Modicator, hlslens, WhichKey,
-  Oil with Git status columns, Mini pairs and surround, Gitsigns, rendered
-  Markdown with wrapped tables, slim Snacks pickers and Explorer,
-  Snacks terminals, Yazi, Tree-sitter Markdown parsing, Marksman, and Bookokrat
-  PDF reading.
-
-Both profiles use this directory and the same `lazy-lock.json`. Disabled
-full-only plugins are not restored on a thin machine. An unknown profile stops
-startup instead of silently choosing the wrong tool boundary.
-
-## Full Profile Requirements
+## Requirements
 
 - Neovim 0.12+, ripgrep, fd, fzf, LazyGit, Yazi, and the Tree-sitter CLI.
 - Go: `gopls` and `gofmt`.
@@ -43,9 +29,6 @@ startup instead of silently choosing the wrong tool boundary.
 - Editing: `mini.pairs` auto-closes brackets and quotes; `mini.surround` adds,
   changes, and deletes surrounding pairs with a `gs` prefix.
 
-The thin profile requires Neovim 0.12+, Bookokrat, ripgrep, fd, Marksman, Yazi,
-and the Tree-sitter CLI used to build its two Markdown parsers.
-
 Install the Markdown formatter with:
 
 ```bash
@@ -64,9 +47,8 @@ Install and verify the pinned GraphQL language server using the
 
 ## Plugin Catalog
 
-The full profile installs all 28 locked plugins, including Yazi's Plenary
-dependency. The thin profile installs only
-the subset listed above. In `:Lazy`, **Loaded** means a plugin's trigger has
+The config uses the plugins pinned in `lazy-lock.json`, including Yazi's
+Plenary dependency. In `:Lazy`, **Loaded** means a plugin's trigger has
 happened in this session; **Not Loaded** means it is installed and waiting for
 that trigger. `lazy-lock.json` pins exact versions, while the Lua files under
 `lua/plugins/` define their behavior.
@@ -102,14 +84,13 @@ plugin loads, it stays loaded until that Neovim session ends.
 | `grug-far.nvim`              | Reviewed, exact-word replacement in the current file                                             | First `Space R`                                          |
 | `mini.pairs`                 | Automatically closes brackets and quotes                                                         | First entry into Insert mode: `InsertEnter`              |
 | `mini.surround`              | Adds, deletes, or replaces quotes, brackets, and tags                                            | First `gsa`, `gsd`, `gsr`, `gsf`, `gsF`, or `gsh`        |
-| `nvim-chainsaw`              | Writes and removes throwaway log statements for the variable under the cursor                    | First `Space L …` (full profile only)                    |
+| `nvim-chainsaw`              | Writes and removes throwaway log statements for the variable under the cursor                    | First `Space L …`                                        |
 | `nvim-hlslens`               | Counts search matches and labels the nearest one beside the line                                 | First `/`, `?`, `n`, `N`, `*`, `#`, `g*`, or `g#`        |
-| `render-markdown.nvim`       | Decorates Markdown headings, lists, checkboxes, and code blocks                                  | First Markdown buffer or its profile-specific toggle     |
+| `render-markdown.nvim`       | Decorates Markdown headings, lists, checkboxes, and code blocks                                  | First Markdown buffer or `Space m r`                     |
 | `tabout.nvim`                | Moves the cursor past a closing bracket or quote on `Tab`                                        | First entry into Insert mode: `InsertEnter`              |
 
 Configuration map:
 
-- `lua/config/profile.lua`: strict `full` or `thin` profile selection.
 - `lua/config/lazy.lua`: Lazy bootstrap.
 - `lua/plugins/colorscheme.lua`: Nord.
 - `lua/plugins/editor.lua`: WhichKey and Tree-sitter.
@@ -218,6 +199,10 @@ close WhichKey; an extra `Space` is ignored instead of moving the cursor.
 | `]d` / `[d`                              | Next / previous diagnostic                                                    |
 | `Space y a/p/d/f`                        | Copy whole buffer / file path / working dir / file folder                     |
 | `Space r`                                | Reload files changed on disk                                                  |
+| `Space o m`                              | Open the Marksman menu                                                        |
+| `Space o m a/d/h`                        | Marksman actions / definition / hover                                         |
+| `Space o m m/n`                          | Toggle Marksman diagnostics / rename                                          |
+| `Space o m r/s`                          | Marksman references / symbols                                                 |
 | `Space o e`                              | Open the current file externally; PDFs use Bookokrat                          |
 | `Space m m`                              | Toggle Marksman for the current Markdown file                                 |
 | `Space m r`                              | Toggle Markdown rendering                                                     |
@@ -270,7 +255,7 @@ already filled in: `console.log("🪚 userName:", userName)` or
 `fmt.Println("🪚 userName:", userName)`. `Space L o` wraps the value in
 `JSON.stringify` for objects. Every statement carries the 🪚 marker, so
 `Space L r` strips all of them from the buffer and the signcolumn flags any
-that are left. It is disabled on the thin profile.
+that are left.
 
 Two things to know. The cursor must sit on the variable itself; from anywhere
 else on the line the plugin captures the whole line instead of the name. In Go,
@@ -283,8 +268,7 @@ In Insert mode, `Tab` first advances an active snippet, then tries to move the
 cursor past the next closing bracket or quote, and inserts a real indent only
 when neither applies. `Shift-Tab` mirrors it backwards. Typing `foo("bar` leaves
 the cursor inside the pair Mini pairs closed for you, and two `Tab` presses land
-it after `")` without arrowing over the closers. It is disabled on the thin
-profile.
+it after `")` without arrowing over the closers.
 
 The jump reads the Tree-sitter tree, so a buffer whose language has no parser
 just indents. Tabout deliberately binds no key of its own: Blink maps `Tab` per
@@ -296,10 +280,11 @@ handed back as a key sequence rather than applied in place.
 `Space g` resolves the repository from the current file. In Oil, it resolves
 from the directory being viewed, so it does not depend on Neovim's `:pwd`.
 
-Press `Space m m` in a Markdown file to toggle Marksman. Once it attaches,
-use the usual LSP mappings for completion, hover, definitions, and references.
+To use Marksman in a Markdown file, press `Space m m` to attach or detach it.
+With Marksman attached, `Space o m` opens its actions. Use `Space o m m` to
+toggle its diagnostics for the current file.
 
-Oil listings carry two Git status columns on both profiles, reading exactly like
+Oil listings carry two Git status columns, reading like
 `git status --short`: the left column is the index, the right is the working
 tree. A file staged and then edited again shows `M` in both. Untracked files
 show `??`, and files matching `.gitignore` show `!!`. The status is fetched
@@ -363,7 +348,7 @@ theme's Visual section is recolored to aurora orange and both surfaces read
 from it.
 
 In Markdown files, render-markdown decorates headings, checkboxes, code blocks,
-tables, and quotes in the editor. `Space m r` toggles it in either profile.
+tables, and quotes in the editor. `Space m r` toggles it.
 Those decorations use Catppuccin Mocha accents over Neovim's transparent Nord
 base, with compact heading bands and trimmed table cells.
 
